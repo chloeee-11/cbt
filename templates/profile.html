@@ -15,108 +15,662 @@
     <!-- Font Awesome -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fredoka:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <style>
+        /* 个人资料页面专属样式 - 二次元游戏风格 */
+        
+        /* 个人资料头部 - 游戏风格 */
         .profile-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 3rem 0;
-            margin-bottom: 2rem;
+            background: var(--gradient-sky);
+            padding: 4rem 0;
+            position: relative;
+            overflow: hidden;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
         }
-        .profile-avatar {
-            width: 120px;
-            height: 120px;
+
+        /* 漂浮装饰 */
+        .profile-header::before,
+        .profile-header::after {
+            content: '✨';
+            position: absolute;
+            font-size: 3rem;
+            animation: twinkle 3s infinite, float 6s infinite;
+            opacity: 0.6;
+        }
+
+        .profile-header::before {
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .profile-header::after {
+            bottom: 20%;
+            right: 15%;
+            animation-delay: 1.5s;
+        }
+
+        /* 彩色泡泡 */
+        .profile-bubble {
+            position: absolute;
+            width: 80px;
+            height: 80px;
             border-radius: 50%;
-            background: rgba(255, 255, 255, 0.2);
+            background: var(--gradient-candy);
+            opacity: 0.2;
+            animation: bubbleFloat 10s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        .profile-bubble:nth-child(1) {
+            left: 10%;
+            top: 20%;
+            animation-delay: 0s;
+        }
+
+        .profile-bubble:nth-child(2) {
+            left: 80%;
+            top: 10%;
+            animation-delay: 2s;
+        }
+
+        .profile-bubble:nth-child(3) {
+            left: 50%;
+            top: 50%;
+            animation-delay: 4s;
+        }
+
+        /* 角色头像容器 */
+        .profile-character-wrapper {
+            position: relative;
+            display: inline-block;
+            margin: 0 auto 1.5rem;
+        }
+
+        .profile-avatar {
+            width: 140px;
+            height: 140px;
+            background: white;
+            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 3rem;
-            margin: 0 auto 1rem;
-            border: 4px solid rgba(255, 255, 255, 0.3);
+            font-size: 4rem;
+            box-shadow: var(--shadow-float);
+            border: 5px solid transparent;
+            background-clip: padding-box;
+            position: relative;
+            animation: gentleFloat 4s ease-in-out infinite;
         }
-        .stat-card {
-            background: white;
-            border-radius: 1rem;
-            padding: 1.5rem;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            transition: transform 0.3s;
-            border-left: 4px solid #667eea;
+
+        .profile-avatar::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            background: var(--gradient-candy);
+            border-radius: 50%;
+            z-index: -1;
+            animation: spin 3s linear infinite;
         }
-        .stat-card:hover {
-            transform: translateY(-5px);
-        }
-        .stat-number {
+
+        /* 角色闪光 */
+        .character-sparkle {
+            position: absolute;
             font-size: 2rem;
+            animation: sparkle 2s ease-in-out infinite;
+        }
+
+        .sparkle-1 {
+            top: 10%;
+            right: 10%;
+            animation-delay: 0s;
+        }
+
+        .sparkle-2 {
+            bottom: 15%;
+            left: 5%;
+            animation-delay: 0.7s;
+        }
+
+        .sparkle-3 {
+            top: 20%;
+            left: -10%;
+            animation-delay: 1.4s;
+        }
+
+        @keyframes sparkle {
+            0%, 100% {
+                transform: scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2) rotate(180deg);
+                opacity: 1;
+            }
+        }
+
+        /* 用户名样式 */
+        .profile-username {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: var(--gradient-sunset);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: slideInDown 0.8s var(--bounce);
+        }
+
+        .profile-bio {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            animation: slideInUp 0.8s var(--bounce);
+        }
+
+        /* 徽章样式 */
+        .profile-badges {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .profile-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.75rem 1.5rem;
+            background: white;
+            border-radius: 50px;
             font-weight: 700;
-            color: #667eea;
+            box-shadow: var(--shadow-cute);
+            transition: all 0.3s var(--bounce);
+            border: 2px solid transparent;
         }
-        .activity-item {
-            border-left: 3px solid #667eea;
-            padding-left: 1rem;
-            margin-bottom: 1rem;
+
+        .profile-badge:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(255, 107, 157, 0.3);
         }
-        .activity-time {
-            font-size: 0.9rem;
-            color: #6b7280;
+
+        .profile-badge i {
+            font-size: 1.2rem;
+            margin-right: 0.5rem;
         }
-        .emotion-tag {
+
+        /* 统计卡片 - 游戏风格 */
+        .stat-card-game {
+            background: white;
+            border-radius: 30px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: var(--shadow-cute);
+            transition: all 0.4s var(--bounce);
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid transparent;
+            background-clip: padding-box;
+        }
+
+        .stat-card-game::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: var(--gradient-candy);
+            border-radius: 30px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .stat-card-game:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(255, 107, 157, 0.3);
+        }
+
+        .stat-card-game:hover::before {
+            opacity: 1;
+        }
+
+        /* 星星装饰 */
+        .stat-card-game::after {
+            content: '✨';
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2rem;
+            opacity: 0;
+            transform: scale(0) rotate(0deg);
+            transition: all 0.4s var(--bounce);
+        }
+
+        .stat-card-game:hover::after {
+            opacity: 1;
+            transform: scale(1) rotate(360deg);
+        }
+
+        .stat-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1rem;
+            background: var(--gradient-candy);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            transition: all 0.4s var(--bounce);
+            position: relative;
+            box-shadow: var(--shadow-cute);
+        }
+
+        .stat-icon::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            background: var(--gradient-sunset);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .stat-card-game:hover .stat-icon {
+            transform: scale(1.2) rotate(360deg);
+            box-shadow: 0 10px 30px var(--glow-pink);
+        }
+
+        .stat-card-game:hover .stat-icon::before {
+            opacity: 1;
+            animation: spin 2s linear infinite;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+            background: var(--gradient-sunset);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* 情绪分布卡片 */
+        .emotion-distribution-card {
+            background: white;
+            border-radius: 30px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow-cute);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .emotion-distribution-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-candy);
+        }
+
+        .card-title-game {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-title-game i {
+            font-size: 2rem;
+            background: var(--gradient-sunset);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .emotion-tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .emotion-tag-game {
             display: inline-block;
             background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
             color: #92400e;
+            padding: 0.75rem 1.5rem;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s var(--bounce);
+            border: 2px solid #fbbf24;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .emotion-tag-game::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .emotion-tag-game:hover::before {
+            left: 100%;
+        }
+
+        .emotion-tag-game:hover {
+            transform: scale(1.1) translateY(-3px);
+            box-shadow: 0 8px 20px rgba(251, 191, 36, 0.4);
+        }
+
+        .emotion-count {
+            background: white;
             padding: 0.25rem 0.75rem;
-            border-radius: 1rem;
-            font-size: 0.875rem;
-            margin: 0.25rem;
+            border-radius: 15px;
+            font-weight: 700;
+            margin-left: 0.5rem;
+            border: 2px solid #f59e0b;
+        }
+
+        /* 最近活动 */
+        .activity-section {
+            background: white;
+            border-radius: 30px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow-cute);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .activity-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-ocean);
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 245, 248, 0.95));
+            border-radius: 20px;
+            margin-bottom: 1.5rem;
+            border: 2px solid rgba(167, 139, 250, 0.2);
+            transition: all 0.3s var(--bounce);
+        }
+
+        .activity-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 8px 20px rgba(167, 139, 250, 0.2);
+            border-color: var(--primary-purple);
+        }
+
+        .activity-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-ocean);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-cute);
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .activity-desc {
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .activity-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .activity-time {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        /* 成就卡片 */
+        .achievement-section {
+            background: white;
+            border-radius: 30px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow-cute);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .achievement-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-sunset);
+        }
+
+        .achievement-item {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 245, 248, 0.95));
+            border-radius: 20px;
+            margin-bottom: 1.5rem;
+            border: 2px solid rgba(255, 107, 157, 0.2);
+            transition: all 0.3s var(--bounce);
+        }
+
+        .achievement-item:hover {
+            transform: scale(1.02) translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 107, 157, 0.25);
+            border-color: var(--primary-pink);
+        }
+
+        .achievement-icon {
+            width: 70px;
+            height: 70px;
+            background: var(--gradient-sunset);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-cute);
+            position: relative;
+        }
+
+        .achievement-icon::before {
+            content: '✨';
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            font-size: 1.5rem;
+            animation: twinkle 2s infinite;
+        }
+
+        .achievement-info h5 {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .achievement-info small {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .profile-header {
+                padding: 3rem 0;
+                min-height: 300px;
+            }
+
+            .profile-avatar {
+                width: 100px;
+                height: 100px;
+                font-size: 3rem;
+            }
+
+            .profile-username {
+                font-size: 1.8rem;
+            }
+
+            .profile-bio {
+                font-size: 1rem;
+            }
+
+            .stat-number {
+                font-size: 2.5rem;
+            }
+
+            .card-title-game {
+                font-size: 1.5rem;
+            }
+
+            .activity-item {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .activity-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+
+            .achievement-item {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: linear-gradient(135deg, #FFF5F8 0%, #F0F9FF 100%);
+            border-radius: 20px;
+            border: 3px dashed rgba(167, 139, 250, 0.3);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--primary-purple);
+            margin-bottom: 1.5rem;
+            animation: gentleFloat 3s ease-in-out infinite;
+        }
+
+        .empty-state h5 {
+            color: var(--text-primary);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+            margin: 0;
         }
     </style>
 </head>
 <body>
     <!-- 导航栏 -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <nav class="navbar navbar-expand-lg sticky-top">
         <div class="container">
             <a class="navbar-brand" href="/">
-                <i class="fas fa-heart me-2"></i>心灵守护者
+                <span class="navbar-logo-emoji">💖</span>
+                CBT情绪日记游戏
             </a>
-
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
-
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="/"><i class="fas fa-home me-1"></i>首页</a>
+                        <a class="nav-link" href="/">首页</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/diary"><i class="fas fa-book me-1"></i>日记</a>
+                        <a class="nav-link" href="/diary">情绪日记</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/postcards">🦊 明信片</a>
                     </li>
                 </ul>
-
-                <div class="navbar-nav">
-                    <!-- 未登录状态 -->
-                    <div id="auth-guest" class="d-flex">
-                        <a class="nav-link login-link" href="/login">登录</a>
-                        <a class="nav-link register-link" href="/register">注册</a>
-                    </div>
-
-                    <!-- 已登录状态 -->
-                    <div id="auth-user" class="dropdown d-none">
-                        <button class="btn btn-outline-light dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
-                            <i class="fas fa-user-circle me-1"></i>
-                            <span id="username">用户</span>
-                        </button>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/profile" style="cursor: pointer;"><i class="fas fa-user me-2"></i>个人资料</a></li>
-                            <li><a class="dropdown-item" href="/settings" style="cursor: pointer;"><i class="fas fa-cog me-2"></i>设置</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="javascript:void(0);" id="logoutBtn"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
-                        </ul>
+                <div class="d-flex gap-2 align-items-center">
+                    <div id="authUser" class="d-flex gap-2 align-items-center">
+                        <div class="dropdown">
+                            <button class="btn btn-outline dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle me-1"></i>
+                                <span id="username">用户</span>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/profile" style="cursor: pointer;"><i class="fas fa-user me-2"></i>个人资料</a></li>
+                                <li><a class="dropdown-item" href="/settings" style="cursor: pointer;"><i class="fas fa-cog me-2"></i>设置</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="javascript:void(0);" id="logoutBtn"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -125,51 +679,78 @@
 
     <!-- 个人资料头部 -->
     <header class="profile-header">
+        <!-- 漂浮装饰元素 -->
+        <div class="profile-bubble"></div>
+        <div class="profile-bubble"></div>
+        <div class="profile-bubble"></div>
+        <div class="profile-bubble"></div>
+
         <div class="container text-center">
-            <div class="profile-avatar">
-                <i class="fas fa-user"></i>
+            <div class="profile-character-wrapper">
+                <div class="profile-avatar">
+                    <i class="fas fa-user"></i>
+                    <div class="character-sparkle sparkle-1">✨</div>
+                    <div class="character-sparkle sparkle-2">⭐</div>
+                    <div class="character-sparkle sparkle-3">💫</div>
+                </div>
             </div>
-            <h1 id="profileUsername">用户名</h1>
-            <p class="lead">记录情绪，疗愈心灵</p>
-            <div class="mt-3">
-                <span class="badge bg-white text-primary me-2">
-                    <i class="fas fa-calendar me-1"></i>
+            <h1 class="profile-username" id="profileUsername">用户名</h1>
+            <p class="profile-bio">记录情绪，疗愈心灵 🌈</p>
+            <div class="profile-badges">
+                <span class="profile-badge">
+                    <i class="fas fa-calendar" style="color: var(--primary-purple);"></i>
                     <span id="memberSince">加入时间</span>
                 </span>
-                <span class="badge bg-white text-primary">
-                    <i class="fas fa-fire me-1"></i>
+                <span class="profile-badge">
+                    <i class="fas fa-fire" style="color: var(--primary-orange);"></i>
                     连续记录 <span id="streakDays">0</span> 天
+                </span>
+                <span class="profile-badge">
+                    <i class="fas fa-star" style="color: var(--primary-yellow);"></i>
+                    Lv.<span id="gameLevel">1</span>
                 </span>
             </div>
         </div>
     </header>
 
     <!-- 主要内容 -->
-    <main class="container">
+    <main class="container py-5">
         <!-- 统计数据 -->
         <section class="row mb-5">
-            <div class="col-md-3 col-sm-6 mb-3">
-                <div class="stat-card text-center">
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="stat-card-game">
+                    <div class="stat-icon">
+                        📖
+                    </div>
                     <div class="stat-number" id="totalDiaries">0</div>
-                    <div class="text-muted">总日记数</div>
+                    <div class="stat-label">总日记数</div>
                 </div>
             </div>
-            <div class="col-md-3 col-sm-6 mb-3">
-                <div class="stat-card text-center">
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="stat-card-game">
+                    <div class="stat-icon">
+                        📅
+                    </div>
                     <div class="stat-number" id="recentDiaries">0</div>
-                    <div class="text-muted">本周日记</div>
+                    <div class="stat-label">本周日记</div>
                 </div>
             </div>
-            <div class="col-md-3 col-sm-6 mb-3">
-                <div class="stat-card text-center">
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="stat-card-game">
+                    <div class="stat-icon">
+                        📊
+                    </div>
                     <div class="stat-number" id="avgPerWeek">0</div>
-                    <div class="text-muted">周平均</div>
+                    <div class="stat-label">周平均</div>
                 </div>
             </div>
-            <div class="col-md-3 col-sm-6 mb-3">
-                <div class="stat-card text-center">
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="stat-card-game">
+                    <div class="stat-icon">
+                        🎮
+                    </div>
                     <div class="stat-number" id="gameProgress">Lv.1</div>
-                    <div class="text-muted">游戏等级</div>
+                    <div class="stat-label">游戏等级</div>
                 </div>
             </div>
         </section>
@@ -177,61 +758,64 @@
         <!-- 情绪分布 -->
         <section class="row mb-5">
             <div class="col-12">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-body">
-                        <h5 class="card-title">
-                            <i class="fas fa-chart-pie me-2 text-primary"></i>情绪分布
-                        </h5>
-                        <div id="emotionStats" class="mt-3">
-                            <!-- 情绪标签将动态加载 -->
-                        </div>
+                <div class="emotion-distribution-card">
+                    <h5 class="card-title-game">
+                        <i class="fas fa-chart-pie"></i>
+                        情绪分布
+                    </h5>
+                    <div id="emotionStats" class="emotion-tags-container">
+                        <!-- 情绪标签将动态加载 -->
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 最近活动 -->
+        <!-- 最近活动和成就 -->
         <section class="row">
-            <div class="col-md-8">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-body">
-                        <h5 class="card-title">
-                            <i class="fas fa-clock me-2 text-primary"></i>最近活动
-                        </h5>
-                        <div id="recentActivities">
-                            <!-- 最近活动将动态加载 -->
-                        </div>
+            <div class="col-lg-8 mb-4">
+                <div class="activity-section">
+                    <h5 class="card-title-game">
+                        <i class="fas fa-clock"></i>
+                        最近活动
+                    </h5>
+                    <div id="recentActivities">
+                        <!-- 最近活动将动态加载 -->
                     </div>
                 </div>
             </div>
 
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-body">
-                        <h5 class="card-title">
-                            <i class="fas fa-trophy me-2 text-warning"></i>成就
-                        </h5>
-                        <div class="achievement-list">
-                            <div class="d-flex align-items-center mb-3">
-                                <i class="fas fa-medal fa-2x text-warning me-3"></i>
-                                <div>
-                                    <div class="fw-bold">初学者</div>
-                                    <small class="text-muted">写下第一篇日记</small>
-                                </div>
+            <div class="col-lg-4 mb-4">
+                <div class="achievement-section">
+                    <h5 class="card-title-game">
+                        <i class="fas fa-trophy"></i>
+                        成就
+                    </h5>
+                    <div class="achievement-list">
+                        <div class="achievement-item">
+                            <div class="achievement-icon">
+                                🏅
                             </div>
-                            <div class="d-flex align-items-center mb-3">
-                                <i class="fas fa-star fa-2x text-info me-3"></i>
-                                <div>
-                                    <div class="fw-bold">坚持者</div>
-                                    <small class="text-muted">连续记录7天</small>
-                                </div>
+                            <div class="achievement-info">
+                                <h5>初学者</h5>
+                                <small>写下第一篇日记</small>
                             </div>
-                            <div class="d-flex align-items-center">
-                                <i class="fas fa-crown fa-2x text-success me-3"></i>
-                                <div>
-                                    <div class="fw-bold">情绪大师</div>
-                                    <small class="text-muted">记录50种情绪</small>
-                                </div>
+                        </div>
+                        <div class="achievement-item">
+                            <div class="achievement-icon">
+                                ⭐
+                            </div>
+                            <div class="achievement-info">
+                                <h5>坚持者</h5>
+                                <small>连续记录7天</small>
+                            </div>
+                        </div>
+                        <div class="achievement-item">
+                            <div class="achievement-icon">
+                                👑
+                            </div>
+                            <div class="achievement-info">
+                                <h5>情绪大师</h5>
+                                <small>记录50种情绪</small>
                             </div>
                         </div>
                     </div>
@@ -241,9 +825,27 @@
     </main>
 
     <!-- 页脚 -->
-    <footer class="bg-light mt-5 py-4">
-        <div class="container text-center">
-            <p class="text-muted mb-0">© 2024 心灵守护者 - 用爱与科学疗愈心灵</p>
+    <footer class="bg-dark text-white py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="mb-3">
+                        <i class="fas fa-heart-pulse me-2"></i>
+                        CBT情绪日记游戏
+                    </h5>
+                    <p class="text-white-50">
+                        用科学与爱，帮助每个人重获内心平衡
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="text-white-50 mb-2">
+                        © 2025 CBT情绪日记游戏. 保留所有权利.
+                    </p>
+                    <small class="text-white-50">
+                        本工具不能替代专业心理咨询，如有需要请寻求专业帮助
+                    </small>
+                </div>
+            </div>
         </div>
     </footer>
 
@@ -256,7 +858,8 @@
         // 个人资料页面特定脚本
         document.addEventListener('DOMContentLoaded', async function() {
             // 确保用户已登录
-            if (!window.authManager.isAuthenticated()) {
+            const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
+            if (!token) {
                 window.location.href = '/login';
                 return;
             }
@@ -276,7 +879,10 @@
 
                     // 更新页面显示
                     document.getElementById('profileUsername').textContent = user.username;
-                    document.getElementById('username').textContent = user.username;
+                    const usernameElement = document.getElementById('username');
+                    if (usernameElement) {
+                        usernameElement.textContent = user.username;
+                    }
 
                     // 格式化加入时间
                     const joinDate = new Date(user.created_at);
@@ -284,7 +890,7 @@
                 }
             } catch (error) {
                 console.error('Failed to load user profile:', error);
-                window.showAlert('加载用户资料失败', 'danger');
+                showAlert('加载用户资料失败', 'danger');
             }
         }
 
@@ -302,22 +908,34 @@
                     // 显示情绪分布
                     const emotionStatsEl = document.getElementById('emotionStats');
                     if (Object.keys(stats.emotion_stats).length > 0) {
-                        let html = '<div class="row">';
+                        let html = '';
                         for (const [emotion, count] of Object.entries(stats.emotion_stats)) {
                             html += `
-                                <div class="col-auto mb-2">
-                                    <span class="emotion-tag">${emotion} (${count})</span>
-                                </div>
+                                <span class="emotion-tag-game">
+                                    ${emotion} 
+                                    <span class="emotion-count">${count}</span>
+                                </span>
                             `;
                         }
-                        html += '</div>';
                         emotionStatsEl.innerHTML = html;
                     } else {
-                        emotionStatsEl.innerHTML = '<p class="text-muted">暂无情绪数据</p>';
+                        emotionStatsEl.innerHTML = `
+                            <div class="empty-state">
+                                <i>😊</i>
+                                <h5>还没有情绪记录</h5>
+                                <p>写下你的第一篇日记吧！</p>
+                            </div>
+                        `;
                     }
                 }
             } catch (error) {
                 console.error('Failed to load diary stats:', error);
+                document.getElementById('emotionStats').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        加载失败，请刷新页面重试
+                    </div>
+                `;
             }
         }
 
@@ -337,29 +955,43 @@
 
                             html += `
                                 <div class="activity-item">
-                                    <div class="d-flex justify-content-between align-items-start">
-                                        <div>
-                                            <div class="fw-bold">写了一篇日记</div>
-                                            <div class="text-muted small">${diary.content.substring(0, 100)}${diary.content.length > 100 ? '...' : ''}</div>
+                                    <div class="activity-icon">
+                                        📖
+                                    </div>
+                                    <div class="activity-content">
+                                        <div class="activity-title">写了一篇日记</div>
+                                        <div class="activity-desc">${diary.content.substring(0, 100)}${diary.content.length > 100 ? '...' : ''}</div>
+                                        <div class="activity-meta">
                                             ${diary.emotion_tags.length > 0 ? `
-                                                <div class="mt-1">
-                                                    ${diary.emotion_tags.map(tag => `<span class="emotion-tag">${tag}</span>`).join('')}
+                                                <div class="emotion-tags-container">
+                                                    ${diary.emotion_tags.map(tag => `<span class="emotion-tag-game" style="padding: 0.4rem 1rem; font-size: 0.9rem;">${tag}</span>`).join('')}
                                                 </div>
                                             ` : ''}
+                                            <span class="activity-time">${relativeTime}</span>
                                         </div>
-                                        <div class="activity-time">${relativeTime}</div>
                                     </div>
                                 </div>
                             `;
                         });
                         activitiesEl.innerHTML = html;
                     } else {
-                        activitiesEl.innerHTML = '<p class="text-muted">还没有活动记录</p>';
+                        activitiesEl.innerHTML = `
+                            <div class="empty-state">
+                                <i>📝</i>
+                                <h5>还没有活动记录</h5>
+                                <p>开始写日记记录你的情绪吧！</p>
+                            </div>
+                        `;
                     }
                 }
             } catch (error) {
                 console.error('Failed to load recent activities:', error);
-                document.getElementById('recentActivities').innerHTML = '<p class="text-danger">加载失败</p>';
+                document.getElementById('recentActivities').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        加载失败，请刷新页面重试
+                    </div>
+                `;
             }
         }
 
@@ -381,6 +1013,27 @@
             } else {
                 return date.toLocaleDateString('zh-CN');
             }
+        }
+
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3`;
+            alertDiv.style.zIndex = '9999';
+
+            const icon = type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-circle' : 'info-circle';
+            alertDiv.innerHTML = `
+                <i class="fas fa-${icon} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+
+            document.body.appendChild(alertDiv);
+
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 3000);
         }
     </script>
 </body>
